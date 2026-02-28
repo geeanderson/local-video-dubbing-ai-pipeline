@@ -1,0 +1,54 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Build / temp / reports
+output/
+*.tmp
+*.temp
+*.log
+*.report.md
+
+# Python / local ML tooling
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Model artifacts (usually huge; keep local)
+*.onnx
+*.onnx.json
+*.bin
+*.gguf
+
+# Optional local model/cache dirs
+.cache/
+.local/share/piper/
+models/
+
+# Misc
+coverage/
+
+# Local install artifacts (this project)
+piper/
+piper-phonemize/
+piper*.tar.gz
+*.tar.gz
+yaml

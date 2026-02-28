@@ -1,0 +1,13 @@
+{
+  "name": "openai-realtime-transcribe",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dub": "node src/batch-dub.js",
+    "check": "node --check src/batch-dub.js"
+  },
+  "dependencies": {
+    "openai": "^6.5.0"
+  }
+}
