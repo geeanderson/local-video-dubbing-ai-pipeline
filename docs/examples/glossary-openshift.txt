@@ -1,0 +1,18 @@
+# Glossário técnico (EN -> PT-BR) para OpenShift/Kubernetes
+# Formatos aceitos:
+# - termo_origem=termo_destino
+# - termo (equivale a termo=termo)
+
+OpenShift=OpenShift
+Kubernetes=Kubernetes
+Operator=Operator
+Cluster=Cluster
+namespace=namespace
+Route=Route
+Deployment=Deployment
+ConfigMap=ConfigMap
+Secret=Secret
+Pod=Pod
+Service=Service
+Ingress=Ingress
+Git=Git

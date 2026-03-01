@@ -202,6 +202,7 @@ npm run dub -- \
   --whisper-model-path "/Users/seu-usuario/.cache/whisper/ggml-large-v3-turbo.bin" \
   --translate-provider ollama \
   --ollama-model qwen2.5:14b \
+  --glossary-file "./docs/examples/glossary-openshift.txt" \
   --tts-provider local \
   --local-tts-engine piper \
   --piper-command piper \
@@ -220,6 +221,7 @@ npm run dub -- \
   --whisper-model-path "/Users/seu-usuario/.cache/whisper/ggml-large-v3-turbo.bin" \
   --translate-provider ollama \
   --ollama-model qwen2.5:14b \
+  --glossary-file "./docs/examples/glossary-openshift.txt" \
   --tts-provider local \
   --local-tts-engine coqui \
   --coqui-command tts \

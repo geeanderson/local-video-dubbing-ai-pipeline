@@ -73,6 +73,7 @@ ls -la ~/.cache/whisper/ggml-*.bin
 - [ ] `ollama` está instalado.
 - [ ] Serviço Ollama está rodando (`127.0.0.1:11434`).
 - [ ] Modelo escolhido está instalado (recomendado: `qwen2.5:14b`).
+- [ ] (Opcional/recomendado) Tenho um glossário técnico em `--glossary-file`.
 
 Verificação:
 
@@ -162,6 +163,7 @@ npm run dub -- \
   --stt-provider openai \
   --translate-provider ollama \
   --ollama-model qwen2.5:14b \
+  --glossary-file "./docs/examples/glossary-openshift.txt" \
   --tts-provider openai
 ```
 
@@ -176,6 +178,7 @@ npm run dub -- \
   --whisper-model-path "/Users/seu-usuario/.cache/whisper/ggml-large-v3-turbo.bin" \
   --translate-provider ollama \
   --ollama-model qwen2.5:14b \
+  --glossary-file "./docs/examples/glossary-openshift.txt" \
   --tts-provider local \
   --local-tts-engine piper \
   --piper-command piper \
@@ -194,6 +197,7 @@ npm run dub -- \
   --whisper-model-path "/Users/seu-usuario/.cache/whisper/ggml-large-v3-turbo.bin" \
   --translate-provider ollama \
   --ollama-model qwen2.5:14b \
+  --glossary-file "./docs/examples/glossary-openshift.txt" \
   --tts-provider local \
   --local-tts-engine coqui \
   --coqui-command tts \

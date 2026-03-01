@@ -26,7 +26,8 @@ function parseArgs(argv) {
     coquiCommand: 'tts',
     coquiModelName: null,
     coquiSpeaker: null,
-    coquiLanguage: 'pt'
+    coquiLanguage: 'pt',
+    glossaryFile: null
   };
 
   for (let index = 2; index < argv.length; index += 1) {
@@ -51,6 +52,7 @@ function parseArgs(argv) {
     else if (token === '--coqui-model-name') args.coquiModelName = argv[index + 1], (index += 1);
     else if (token === '--coqui-speaker') args.coquiSpeaker = argv[index + 1], (index += 1);
     else if (token === '--coqui-language') args.coquiLanguage = argv[index + 1], (index += 1);
+    else if (token === '--glossary-file') args.glossaryFile = argv[index + 1], (index += 1);
   }
 
   if (!['openai', 'local'].includes(args.sttProvider)) {
@@ -91,6 +93,46 @@ function parseArgs(argv) {
   }
 
   return args;
+}
+
+async function loadGlossaryEntries(glossaryFile) {
+  if (!glossaryFile) return [];
+
+  const text = await fsp.readFile(glossaryFile, 'utf8');
+  const entries = [];
+
+  for (const rawLine of text.split('\n')) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+
+    const splitIndex = line.indexOf('=');
+    if (splitIndex === -1) {
+      entries.push({ source: line, target: line });
+      continue;
+    }
+
+    const source = line.slice(0, splitIndex).trim();
+    const target = line.slice(splitIndex + 1).trim();
+    if (!source) continue;
+    entries.push({ source, target: target || source });
+  }
+
+  return entries;
+}
+
+function formatGlossaryInstructions(glossaryEntries) {
+  if (!glossaryEntries.length) return '';
+
+  const lines = glossaryEntries.map((entry, index) => `${index + 1}. ${entry.source} => ${entry.target}`);
+  return [
+    'Glossário obrigatório (prioridade máxima):',
+    ...lines,
+    'Regras de glossário:',
+    '- Preserve exatamente os termos técnicos e siglas.',
+    '- Se houver conflito, priorize o glossário.',
+    '- Mantenha capitalização de nomes de produto.',
+    ''
+  ].join('\n');
 }
 
 function runCommand(command, commandArgs, options = {}) {
@@ -187,18 +229,19 @@ async function transcribeLocalWithWhisper(wavPath, whisperCommand, whisperModelP
   return transcript;
 }
 
-async function translateToPt(client, englishText, lang) {
+async function translateToPt(client, englishText, lang, glossaryEntries) {
+  const glossaryText = formatGlossaryInstructions(glossaryEntries);
   const response = await client.responses.create({
     model: 'gpt-4.1-mini',
     input: [
       {
         role: 'system',
         content:
-          'Você é um tradutor técnico e natural. Traduza para o português do Brasil, mantendo sentido, tom e clareza.'
+          'Você é um tradutor técnico e natural. Traduza para o português do Brasil, mantendo sentido, tom e clareza. Preserve termos técnicos conforme glossário quando fornecido.'
       },
       {
         role: 'user',
-        content: `Traduza para ${lang} o texto abaixo, sem comentários adicionais:\n\n${englishText}`
+        content: `Traduza para ${lang} o texto abaixo, sem comentários adicionais.\n\n${glossaryText}Texto:\n\n${englishText}`
       }
     ]
   });
@@ -208,7 +251,8 @@ async function translateToPt(client, englishText, lang) {
   return translated;
 }
 
-async function translateToPtWithOllama(englishText, lang, model) {
+async function translateToPtWithOllama(englishText, lang, model, glossaryEntries) {
+  const glossaryText = formatGlossaryInstructions(glossaryEntries);
   const prompt = [
     `Translate to ${lang}.`,
     'Rules:',
@@ -216,6 +260,9 @@ async function translateToPtWithOllama(englishText, lang, model) {
     '2) Keep names, numbers, and technical terms accurate.',
     '3) Do not summarize or add comments.',
     '4) Return only translated text.',
+    '5) If glossary is provided, it has highest priority.',
+    '',
+    glossaryText,
     '',
     englishText
   ].join('\n');
@@ -243,12 +290,12 @@ async function translateToPtWithOllama(englishText, lang, model) {
 
 async function translateWithProvider(client, englishText, args) {
   if (args.translateProvider === 'ollama') {
-    return translateToPtWithOllama(englishText, args.lang, args.ollamaModel);
+    return translateToPtWithOllama(englishText, args.lang, args.ollamaModel, args.glossaryEntries);
   }
   if (!client) {
     throw new Error('OPENAI_API_KEY ausente para tradução com `--translate-provider openai`.');
   }
-  return translateToPt(client, englishText, args.lang);
+  return translateToPt(client, englishText, args.lang, args.glossaryEntries);
 }
 
 async function synthesizePtTts(client, text, outputWav, ttsModel, voice) {
@@ -356,6 +403,8 @@ async function writeReport(reportPath, data) {
     `Coqui model name: ${data.coquiModelName || '-'}`,
     `Coqui speaker: ${data.coquiSpeaker || '-'}`,
     `Coqui language: ${data.coquiLanguage || '-'}`,
+    `Glossary file: ${data.glossaryFile || '-'}`,
+    `Glossary entries: ${data.glossaryEntriesCount || 0}`,
     '',
     '## Transcript (EN)',
     '',
@@ -371,6 +420,8 @@ async function writeReport(reportPath, data) {
 
 async function main() {
   const args = parseArgs(process.argv);
+  args.glossaryEntries = await loadGlossaryEntries(args.glossaryFile);
+
   const apiKey = process.env.OPENAI_API_KEY;
   const client = apiKey ? new OpenAI({ apiKey }) : null;
 
@@ -460,6 +511,8 @@ async function main() {
       coquiModelName: args.coquiModelName,
       coquiSpeaker: args.coquiSpeaker,
       coquiLanguage: args.coquiLanguage,
+      glossaryFile: args.glossaryFile,
+      glossaryEntriesCount: args.glossaryEntries.length,
       transcript,
       translation
     });

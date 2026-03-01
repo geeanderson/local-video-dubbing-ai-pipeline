@@ -121,6 +121,7 @@ npm run dub -- \
   --whisper-model-path "/Users/seu-usuario/.cache/whisper/ggml-large-v3-turbo.bin" \
   --translate-provider ollama \
   --ollama-model qwen2.5:14b \
+  --glossary-file "./docs/examples/glossary-openshift.txt" \
   --tts-provider local \
   --local-tts-engine piper \
   --piper-command piper \
@@ -139,6 +140,7 @@ npm run dub -- \
   --whisper-model-path "/Users/seu-usuario/.cache/whisper/ggml-large-v3-turbo.bin" \
   --translate-provider ollama \
   --ollama-model qwen2.5:14b \
+  --glossary-file "./docs/examples/glossary-openshift.txt" \
   --tts-provider local \
   --local-tts-engine coqui \
   --coqui-command tts \
@@ -158,9 +160,32 @@ npm run dub -- \
 - `--local-tts-engine piper|coqui`
 - `--whisper-model-path` obrigatório para STT local
 - `--ollama-model` modelo de tradução local
+- `--glossary-file` arquivo de glossário técnico para preservar termos
 - `--piper-model-path` obrigatório para Piper
 - `--piper-espeak-data` opcional/recomendado em alguns ambientes
 - `--coqui-model-name` obrigatório para Coqui
+
+### Formato do glossário
+
+Suporta linhas no formato:
+
+- `termo_origem=termo_destino`
+- `termo` (equivale a `termo=termo`, útil para "não traduzir")
+
+Linhas iniciadas por `#` são comentários.
+
+Exemplo:
+
+```text
+# OpenShift / Kubernetes
+OpenShift=OpenShift
+Kubernetes=Kubernetes
+Operator=Operator
+Cluster=Cluster
+namespace=namespace
+Route=Route
+Deployment=Deployment
+```
 
 ---
 
